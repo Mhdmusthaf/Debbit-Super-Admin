@@ -1,41 +1,38 @@
-import React, { useEffect, useState } from 'react'
-import { NavLink } from 'react-router-dom'
+import { Fragment, useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { Activity, Building2, CreditCard, HeartPulse, House, LucideIcon, Plus, RefreshCw, ShieldCheck, Store, Users } from 'lucide-react'
 import { supabase } from '../../../lib/supabase'
-import { sidebarStyles } from './Sidebar.styles'
 import { oldOsConnected } from '../../molecules/OldOsNotice'
 
-interface NavItem {
-  to: string
-  label: string
-  subtitle: string
-  icon: string
-  badge?: string
-  badgeColor?: string
-}
+interface NavItem { to: string; label: string; about: string; icon: LucideIcon; group?: string; badge?: string }
 
 const NAV: NavItem[] = [
-  { to: '/',            label: 'Today',       subtitle: 'Platform at a glance', icon: '🏠' },
-  { to: '/businesses',  label: 'Businesses',  subtitle: 'Tenant accounts',      icon: '🏢', badgeColor: 'badge-green' },
-  { to: '/users',       label: 'Users',       subtitle: 'Registered accounts',   icon: '👥' },
-  { to: '/telemetry',   label: 'Telemetry',   subtitle: 'Error & crash logs',    icon: '📡' },
-  { to: '/sync',        label: 'Sync Health', subtitle: 'Workstations & POS',   icon: '🔄' },
-  { to: '/billing',     label: 'Billing',     subtitle: 'Subscriptions & MRR',  icon: '💳' },
-  { to: '/pro',         label: 'Pro customers', subtitle: 'debbit Pro (ERPNext)', icon: '🏪' },
+  { to: '/',            label: 'Today',       about: 'Platform at a glance', icon: House },
+  { to: '/businesses',  label: 'Businesses',  about: 'Tenant accounts',      icon: Building2 },
+  { to: '/users',       label: 'Users',       about: 'Registered accounts',   icon: Users },
+  { to: '/telemetry',   label: 'Telemetry',   about: 'Error and crash logs',  icon: Activity },
+  { to: '/sync',        label: 'Sync health', about: 'Workstations and tills', icon: RefreshCw },
+  { to: '/billing',     label: 'Billing',     about: 'Subscriptions',  icon: CreditCard },
+  { to: '/pro',         label: 'Pro customers', about: 'debbit Pro', icon: Store },
 ]
 
-// The menu for debbit Pro (the old debbit OS pages off): customers first, then adding a business, usage, money and the team.
+// The menu for debbit Pro (the old debbit OS pages off): customers first, then usage and servers, then the team.
 const PRO_NAV: NavItem[] = [
-  { to: '/',            label: 'Today',          subtitle: 'Platform at a glance',      icon: '🏠' },
-  { to: '/pro',         label: 'Customers',      subtitle: 'Every Pro business',        icon: '🏪' },
-  { to: '/pro/new',     label: 'New business',   subtitle: 'Add a customer and owner',  icon: '➕' },
-  { to: '/users',       label: 'People',         subtitle: 'Who signs in to each shop', icon: '👥' },
-  { to: '/telemetry',   label: 'Usage',          subtitle: 'Activity and AI per customer', icon: '📈' },
-  { to: '/sync',        label: 'Site health',    subtitle: 'Disk, backups, errors',     icon: '🩺' },
-  { to: '/billing',     label: 'Billing',        subtitle: 'Paid or not',               icon: '💳' },
-  { to: '/team',        label: 'Team',           subtitle: 'Who can sign in here',      icon: '🛡️' },
+  { to: '/',            label: 'Today',          about: 'Every customer at a glance', icon: House },
+  { to: '/pro',         label: 'Customers',      about: 'Every Pro business',        icon: Store, group: 'Customers' },
+  { to: '/pro/new',     label: 'New business',   about: 'Add a customer and owner',  icon: Plus },
+  { to: '/users',       label: 'People',         about: 'Who signs in to each shop', icon: Users },
+  { to: '/billing',     label: 'Billing',        about: 'Paid or not',               icon: CreditCard },
+  { to: '/telemetry',   label: 'Usage',          about: 'Activity and AI per customer', icon: Activity, group: 'Platform' },
+  { to: '/sync',        label: 'Site health',    about: 'Disk, backups, errors',     icon: HeartPulse },
+  { to: '/team',        label: 'Team',           about: 'Who can sign in here',      icon: ShieldCheck },
 ]
 
-export default function Sidebar() {
+// A customer's own page (/pro/some-shop) keeps Customers lit; New business is its own page.
+const isOpen = (to: string, path: string) => to === '/pro' ? path === '/pro' || (path.startsWith('/pro/') && path !== '/pro/new') : to === '/' ? path === '/' : path.startsWith(to)
+
+export default function Sidebar({ open }: { open: boolean }) {
+  const { pathname } = useLocation()
   const [businessCount, setBusinessCount] = useState<number | null>(null)
   const [userCount, setUserCount] = useState<number | null>(null)
 
@@ -45,79 +42,28 @@ export default function Sidebar() {
         supabase.from('businesses').select('id', { count: 'exact', head: true }),
         supabase.from('business_members').select('id', { count: 'exact', head: true }),
       ])
-      if (!bizRes.error && bizRes.count !== null) {
-        setBusinessCount(bizRes.count)
-      }
-      if (!userRes.error && userRes.count !== null) {
-        setUserCount(userRes.count)
-      }
+      if (!bizRes.error && bizRes.count !== null) setBusinessCount(bizRes.count)
+      if (!userRes.error && userRes.count !== null) setUserCount(userRes.count)
     }
-    if (oldOsConnected) fetchCounts()
+    if (oldOsConnected) void fetchCounts()
   }, [])
 
-  const navWithBadges = oldOsConnected ? [...NAV, PRO_NAV[PRO_NAV.length - 1]].map(item => {
-    if (item.to === '/businesses') {
-      return { ...item, badge: businessCount !== null ? `${businessCount} active` : '…' }
-    }
-    if (item.to === '/users') {
-      return { ...item, badge: userCount !== null ? String(userCount) : '…' }
-    }
-    return item
-  }) : PRO_NAV
+  const items = oldOsConnected ? [...NAV, PRO_NAV[PRO_NAV.length - 1]].map(item =>
+    item.to === '/businesses' ? { ...item, badge: businessCount !== null ? `${businessCount} active` : '…' }
+      : item.to === '/users' ? { ...item, badge: userCount !== null ? String(userCount) : '…' } : item) : PRO_NAV
 
   return (
-    <nav style={sidebarStyles.sidebar}>
-      <div style={sidebarStyles.navArea}>
-        <div style={sidebarStyles.sectionLabel}>YOU RUN THE PLATFORM</div>
-
-        {navWithBadges.map(({ to, label, subtitle, icon, badge, badgeColor }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={to === '/' || to === '/pro'}
-            style={({ isActive }) => ({
-              ...sidebarStyles.link,
-              background: isActive ? 'var(--purple-bg)' : 'transparent',
-              color:      isActive ? 'var(--purple-main)' : 'var(--text-primary)',
-              fontWeight: isActive ? 700 : 500,
-              position: 'relative',
-            })}
-          >
-            {({ isActive }) => (
-              <>
-                {/* Active Indicator Bar on Far Left */}
-                {isActive && <span style={sidebarStyles.activePill} />}
-
-                <span style={sidebarStyles.linkIcon}>{icon}</span>
-                <div style={{ flex: 1, overflow: 'hidden' }}>
-                  <div style={{ fontSize: '13px', lineHeight: 1.2 }}>{label}</div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }} className="truncate">
-                    {subtitle}
-                  </div>
-                </div>
-                {badge && (
-                  <span className={`badge ${badgeColor || 'badge-purple'}`} style={{ fontSize: '10px', padding: '2px 8px' }}>
-                    {badge}
-                  </span>
-                )}
-              </>
-            )}
-          </NavLink>
-        ))}
-      </div>
-
-      {/* Footer Promo Card */}
-      <div style={sidebarStyles.footer}>
-        <div style={sidebarStyles.promoCard}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-            <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#f472b6', display: 'inline-block' }} />
-            <span style={{ fontSize: '12px', fontWeight: 700, color: '#f4e8fb' }}>debbit balances the books</span>
-          </div>
-          <p style={{ fontSize: '11px', color: '#d8b4fe', lineHeight: 1.4 }}>
-            Money, tax & ledger post themselves in the background automatically.
-          </p>
-        </div>
-      </div>
+    <nav id="main-menu" className={`side${open ? ' open' : ''}`} aria-label="Main menu">
+      {items.map(({ to, label, about, icon: Icon, group, badge }) => (
+        <Fragment key={to}>
+          {group && <div className="side-group">{group}</div>}
+          <Link to={to} title={about} className={`side-link${isOpen(to, pathname) ? ' active' : ''}`} aria-current={isOpen(to, pathname) ? 'page' : undefined}>
+            <Icon size={18} aria-hidden />
+            <span style={{ flex: 1 }}>{label}</span>
+            {badge && <span className="badge badge-purple">{badge}</span>}
+          </Link>
+        </Fragment>
+      ))}
     </nav>
   )
 }

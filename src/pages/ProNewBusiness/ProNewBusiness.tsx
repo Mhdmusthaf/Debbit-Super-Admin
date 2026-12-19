@@ -1,3 +1,5 @@
+import Notice from '../../components/molecules/Notice'
+import Mark from '../../components/atoms/Mark'
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import StatusBadge from '../../components/atoms/StatusBadge'
@@ -6,7 +8,7 @@ import { billingStyles as s } from '../Billing/Billing.styles'
 
 const field = { padding: '8px 10px', fontSize: 13, borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-elevated)', color: 'var(--text-primary)', width: '100%' } as const
 const label = { fontSize: 12, color: 'var(--text-muted)', display: 'block', marginBottom: 4, fontWeight: 600 } as const
-const hint = { fontSize: 11, color: 'var(--text-muted)', marginTop: 4 } as const
+const hint = { fontSize: 12, color: 'var(--text-muted)', marginTop: 4 } as const
 
 // The country exactly as ERPNext names it. The countries debbit sells in first; any other ERPNext country can be typed.
 const COUNTRIES = ['India', 'Malaysia', 'Saudi Arabia', 'Tanzania', 'Indonesia', 'Singapore', 'United Arab Emirates', 'Kenya']
@@ -69,11 +71,11 @@ export default function ProNewBusiness() {
     if (r.ok) { await load() } else { setMsg({ ok: false, text: r.error }) }
   }
 
-  if (notReady) return <div className="fade-in"><h1 style={s.title}>New business</h1><div className="card" style={{ borderLeft: '4px solid var(--amber, #d97706)', fontSize: 13 }}>ℹ️ {notReady}</div></div>
+  if (notReady) return <div className="fade-in"><h1 style={s.title}>New business</h1><Notice>{notReady}</Notice></div>
 
   return (
     <div className="fade-in">
-      <div style={s.headerRow}>
+      <div className="page-head" style={s.headerRow}>
         <div>
           <h1 style={s.title}>New debbit Pro business</h1>
           <p style={s.subtitle}>Fill in the business and its owner. The Pro server makes the business's own books, sets up its kind, creates the owner's login, and adds it to sign-in. You get the owner's link here when it is ready.</p>
@@ -81,7 +83,7 @@ export default function ProNewBusiness() {
         <button className="btn btn-ghost" onClick={() => navigate('/pro')}>Back to Pro customers</button>
       </div>
 
-      <form className="card" style={{ marginBottom: 24, fontSize: 13 }} onSubmit={create}>
+      <form className="card" style={{ marginBottom: 20, fontSize: 13 }} onSubmit={create}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
           <label><span style={label}>Business name</span><input style={field} value={form.name} required maxLength={140} onChange={e => set('name', e.target.value)} placeholder="Sree Gas Agency" /></label>
           <label><span style={label}>Business id</span><input style={field} value={form.shop_id} required maxLength={63} pattern="[a-z0-9][a-z0-9-]{1,62}" onChange={e => set('shop_id', e.target.value.toLowerCase())} />
@@ -115,7 +117,7 @@ export default function ProNewBusiness() {
       </form>
 
       <div className="card" style={{ fontSize: 13 }}>
-        <div style={{ fontWeight: 800, marginBottom: 12 }}>Businesses being set up</div>
+        <div style={{ fontWeight: 600, marginBottom: 12 }}>Businesses being set up</div>
         {jobs.length === 0 && <div style={{ color: 'var(--text-muted)' }}>None yet. A business you create above shows here with each step.</div>}
         {jobs.map(j => (
           <div key={j.id} style={{ borderTop: '1px solid var(--border)', padding: '12px 0' }}>
@@ -125,7 +127,7 @@ export default function ProNewBusiness() {
             </div>
             {j.steps.length > 0 && (
               <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 6 }}>
-                {j.steps.map(st => <span key={st.step} title={st.error}>{st.state === 'failed' ? '❌' : st.state === 'no seed' || st.state === 'bad seed' ? '⚠️' : '✅'} {STEP_TEXT[st.step] ?? st.step}{st.state === 'no seed' ? ' (not set up on the server)' : ''}</span>)}
+                {j.steps.map(st => <span key={st.step} title={st.error}><Mark state={st.state === 'failed' ? 'bad' : st.state === 'no seed' || st.state === 'bad seed' ? 'warn' : 'ok'} /> {STEP_TEXT[st.step] ?? st.step}{st.state === 'no seed' ? ' (not set up on the server)' : ''}</span>)}
               </div>
             )}
             {j.error && <div style={{ color: 'var(--red)', marginTop: 6 }}>{j.error}</div>}

@@ -30,7 +30,7 @@ export default function ChangePassword({ firstTime, onDone }: { firstTime: boole
   return (
     <div style={loginStyles.page}>
       <div style={loginStyles.card} className="fade-in">
-        <div style={{ marginBottom: '28px' }}><DebbitLogo size="lg" badgeText="SUPER ADMIN PORTAL" showBadge={true} /></div>
+        <div style={{ marginBottom: '28px' }}><DebbitLogo size="lg" badgeText="Super Admin" showBadge={true} /></div>
         <h1 style={loginStyles.heading}>{firstTime ? 'Choose your own password' : 'Change your password'}</h1>
         <form onSubmit={(e) => { void submit(e) }} style={{ width: '100%' }}>
           <p style={loginStyles.subheading}>{firstTime ? 'You signed in with a one-time password. ' : ''}For {session?.user.email}</p>

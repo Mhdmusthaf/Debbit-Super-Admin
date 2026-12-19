@@ -1,3 +1,4 @@
+import { TriangleAlert, Wrench } from 'lucide-react'
 import React, { Component, ReactNode, Suspense, lazy, useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'
@@ -42,8 +43,8 @@ class ErrorBoundary extends Component<{ children: ReactNode }, EBState> {
       return (
         <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-base)' }}>
           <div style={{ background: 'var(--bg-card)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '14px', padding: '40px', maxWidth: '480px', textAlign: 'center' }}>
-            <div style={{ fontSize: '36px', marginBottom: '16px' }}>⚠️</div>
-            <h2 style={{ color: '#ef4444', fontSize: '18px', marginBottom: '8px' }}>Something went wrong</h2>
+            <div className="empty-icon"><TriangleAlert size={22} aria-hidden /></div>
+            <h2 style={{ color: 'var(--red)', fontSize: '18px', marginBottom: '8px' }}>Something went wrong</h2>
             <p style={{ color: 'var(--text-secondary)', fontSize: '13px', marginBottom: '20px' }}>{this.state.message}</p>
             <button
               className="btn btn-primary"
@@ -74,8 +75,8 @@ function MissingConfigBanner() {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-base)' }}>
       <div style={{ background: 'var(--bg-card)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: '14px', padding: '40px', maxWidth: '580px', textAlign: 'center' }}>
-        <div style={{ fontSize: '40px', marginBottom: '16px' }}>🔧</div>
-        <h2 style={{ color: '#f59e0b', fontSize: '20px', marginBottom: '8px' }}>Supabase Environment Variables Required</h2>
+        <div className="empty-icon"><Wrench size={22} aria-hidden /></div>
+        <h2 style={{ color: 'var(--text-primary)', fontSize: '20px', marginBottom: '8px' }}>Supabase Environment Variables Required</h2>
         <p style={{ color: 'var(--text-secondary)', fontSize: '13px', lineHeight: 1.7, marginBottom: '16px' }}>
           Please configure your <code style={{ background: 'var(--bg-elevated)', padding: '2px 6px', borderRadius: '4px', color: 'var(--purple-main)' }}>.env.local</code> file in the project root:
         </p>

@@ -1,3 +1,5 @@
+import { RefreshCw } from 'lucide-react'
+import Notice from '../../components/molecules/Notice'
 import React, { useCallback, useEffect, useState } from 'react'
 import StatusBadge from '../../components/atoms/StatusBadge'
 import { TeamMember, ago, callTeam } from '../../lib/pro'
@@ -47,37 +49,37 @@ export default function Team() {
 
   return (
     <div className="fade-in">
-      <div style={s.headerRow}>
+      <div className="page-head" style={s.headerRow}>
         <div>
           <h1 style={s.title}>Team</h1>
           <p style={s.subtitle}>The people who can sign in to Super Admin. To add a new customer business and its owner, use New business.</p>
         </div>
-        <button className="btn btn-primary" onClick={() => void load()}>🔄 Refresh</button>
+        <button className="btn btn-ghost" onClick={() => void load()}><RefreshCw size={15} aria-hidden />Refresh</button>
       </div>
 
-      <form className="card" style={{ marginBottom: 24, fontSize: 13 }} onSubmit={add}>
-        <div style={{ fontWeight: 800, marginBottom: 12 }}>Add a person</div>
+      <form className="card" style={{ marginBottom: 20, fontSize: 13 }} onSubmit={add}>
+        <div style={{ fontWeight: 600, marginBottom: 12 }}>Add a person</div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16, alignItems: 'end' }}>
           <label><span style={label}>Name</span><input style={field} value={form.full_name} required maxLength={120} onChange={e => setForm(f => ({ ...f, full_name: e.target.value }))} /></label>
           <label><span style={label}>Email</span><input style={field} type="email" value={form.email} required maxLength={254} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} /></label>
           <div><button className="btn btn-primary" type="submit" disabled={busy}>{busy ? 'Adding…' : 'Add to team'}</button></div>
         </div>
-        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 8 }}>They get full access to every customer's records in this panel. They choose their own password the first time they sign in.</div>
+        <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 8 }}>They get full access to every customer's records in this panel. They choose their own password the first time they sign in.</div>
       </form>
 
       {shown && (
-        <div className="card" style={{ marginBottom: 24, fontSize: 13, borderLeft: '4px solid var(--green, #16a34a)' }}>
-          <div style={{ fontWeight: 800, marginBottom: 6 }}>One-time password for {shown.email}</div>
+        <div className="card" style={{ marginBottom: 20, fontSize: 13, borderColor: 'var(--green)' }}>
+          <div style={{ fontWeight: 600, marginBottom: 6 }}>One-time password for {shown.email}</div>
           <div style={{ marginBottom: 8 }}>Send it to them privately with this page's address. It is shown only now; they must change it when they first sign in.</div>
           <input readOnly style={{ ...field, maxWidth: 320, fontFamily: 'monospace', fontSize: 15 }} value={shown.password} onFocus={e => e.target.select()} />
           <button className="btn btn-ghost btn-sm" style={{ marginLeft: 8 }} onClick={() => void navigator.clipboard?.writeText(shown.password)}>Copy</button>
         </div>
       )}
       {msg && <div className="card" style={{ marginBottom: 16, fontSize: 13, color: msg.ok ? 'var(--green)' : 'var(--red)' }}>{msg.text}</div>}
-      {error && <div className="card" style={{ marginBottom: 16, fontSize: 13, borderLeft: '4px solid var(--amber, #d97706)' }}>ℹ️ {error}</div>}
+      {error && <Notice>{error}</Notice>}
 
       <div className="card" style={{ fontSize: 13 }}>
-        <div style={{ fontWeight: 800, marginBottom: 12 }}>Team ({loading ? '…' : team.length})</div>
+        <div style={{ fontWeight: 600, marginBottom: 12 }}>Team ({loading ? '…' : team.length})</div>
         {!loading && team.length === 0 && !error && <div style={{ color: 'var(--text-muted)' }}>Nobody yet.</div>}
         {team.map(m => (
           <div key={m.id} style={{ borderTop: '1px solid var(--border)', padding: '12px 0', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
